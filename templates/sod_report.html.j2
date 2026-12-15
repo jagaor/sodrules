@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SodRules — Informe de Conflictos SoD</title>
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #13171c;
+    --border: #1f252d;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+    --green: #34d399;
+    --amber: #f59e0b;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  header { margin-bottom: 24px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; color: var(--green); }
+  header .ts { color: var(--muted); font-size: 12px; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 16px; margin: 0 0 12px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; min-width: 120px;
+  }
+  .stat .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat .value { font-size: 22px; font-weight: 600; margin-top: 4px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+  }
+  .badge.CRITICAL { background: rgba(248,113,113,0.18); color: var(--red); }
+  .badge.HIGH { background: rgba(245,158,11,0.18); color: var(--amber); }
+  .badge.MEDIUM { background: rgba(52,211,153,0.18); color: var(--green); }
+  .badge.LOW { background: rgba(156,163,175,0.18); color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #0f1317; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr.row-CRITICAL td:first-child { border-left: 3px solid var(--red); }
+  tr.row-HIGH td:first-child { border-left: 3px solid var(--amber); }
+  tr.row-MEDIUM td:first-child { border-left: 3px solid var(--green); }
+  tr.row-LOW td:first-child { border-left: 3px solid var(--muted); }
+  .ents { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; padding: 16px; text-align: center; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; text-align: center; border-top: 1px solid var(--border); padding-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SodRules — Informe de Conflictos SoD</h1>
+  <div class="ts">Generado: {{ generated_at }}</div>
+</header>
+
+<section>
+  <h2>Resumen</h2>
+  <div class="stats">
+    <div class="stat"><div class="label">Violaciones</div><div class="value">{{ stats.total }}</div></div>
+    <div class="stat"><div class="label">Usuarios</div><div class="value">{{ stats.users_count }}</div></div>
+    <div class="stat"><div class="label">Reglas</div><div class="value">{{ stats.rules_count }}</div></div>
+    {% for risk in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] %}
+      {% if stats.by_risk.get(risk, 0) > 0 %}
+        <div class="stat">
+          <div class="label"><span class="badge {{ risk }}">{{ risk }}</span></div>
+          <div class="value">{{ stats.by_risk.get(risk, 0) }}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Violaciones Detectadas</h2>
+  {% if violations %}
+  <table>
+    <thead>
+      <tr>
+        <th>Usuario</th><th>Regla</th><th>Riesgo</th><th>Entitlements en Conflicto</th><th>Descripción</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in violations %}
+      <tr class="row-{{ v.risk }}">
+        <td>{{ v.user }}</td>
+        <td>{{ v.rule }}</td>
+        <td><span class="badge {{ v.risk }}">{{ v.risk }}</span></td>
+        <td class="ents">{{ v.entitlements | join(', ') }}</td>
+        <td>{{ v.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No se han detectado conflictos SoD.</div>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Reglas Evaluadas</h2>
+  {% if rules %}
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Riesgo</th><th>Descripción</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rules %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td><span class="badge {{ r.risk }}">{{ r.risk }}</span></td>
+        <td>{{ r.description }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No hay reglas configuradas.</div>
+  {% endif %}
+</section>
+
+<footer>Generado por SodRules</footer>
+</body>
+</html>

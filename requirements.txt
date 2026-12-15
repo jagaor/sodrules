@@ -1,0 +1,25 @@
+# Dependencias de SodRules (Python 3.11)
+# Autor: Javier Garrido Ortiz
+
+# Núcleo de datos y reglas
+pandas==2.2.3
+PyYAML==6.0.2
+
+# Informes y salida en consola
+Jinja2==3.1.5
+rich==13.9.4
+
+# Interfaz de línea de comandos
+click==8.1.8
+
+# API REST
+FastAPI==0.115.6
+uvicorn==0.32.1
+python-multipart==0.0.20
+
+# Lectura de exportaciones Excel
+openpyxl==3.1.5
+
+# Pruebas
+pytest==8.3.4
+httpx==0.28.1

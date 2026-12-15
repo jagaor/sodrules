@@ -1,0 +1,136 @@
+# Reglas SoD de ejemplo para SodRules.
+# Los entitlement_ids deben coincidir con los presentes en data/sample_access.csv.
+# Cada regla declara una lista de 'entitlement_sets': el conflicto se produce
+# cuando un mismo usuario posee simultáneamente TODOS los entitlements de
+# al menos uno de los conjuntos declarados.
+
+rules:
+  # Dominio: Cuentas por Pagar / Cuentas por Cobrar (AP/AR)
+  # Un usuario no debe poder crear facturas de proveedor y aprobar pagos a las mismas.
+  - id: SOD-001
+    name: "AP - Crear factura y aprobar pago"
+    description: >-
+      Un mismo usuario no puede crear facturas de proveedor y aprobar el pago
+      asociado, evitando fraude en el ciclo de cuentas por pagar.
+    risk: CRITICAL
+    entitlement_sets:
+      - ["AP_CREATE_INVOICE", "AP_APPROVE_PAYMENT"]
+
+  # Dominio: Cuentas por Cobrar (AR)
+  # Separación entre registrar cobros y ajustar saldos de clientes.
+  - id: SOD-002
+    name: "AR - Registrar cobro y ajustar saldo de cliente"
+    description: >-
+      Un usuario no debe registrar cobros de clientes y a la vez ajustar saldos
+      o emitir notas de crédito, para prevenir manipulación de cuentas por cobrar.
+    risk: HIGH
+    entitlement_sets:
+      - ["AR_RECORD_PAYMENT", "AR_ADJUST_BALANCE"]
+      - ["AR_RECORD_PAYMENT", "AR_ISSUE_CREDIT_NOTE"]
+
+  # Dominio: Pagos
+  # Quien crea una orden de pago no debe aprobarla.
+  - id: SOD-003
+    name: "Pagos - Crear y aprobar orden de pago"
+    description: >-
+      Un mismo usuario no puede crear y aprobar una orden de pago, evitando
+      desembolsos no autorizados.
+    risk: CRITICAL
+    entitlement_sets:
+      - ["PAYMENT_CREATE", "PAYMENT_APPROVE"]
+
+  # Dominio: Compras
+  # Ciclo completo de compras: crear PO, aprobar PO y recibir mercancía.
+  - id: SOD-004
+    name: "Compras - Crear y aprobar orden de compra"
+    description: >-
+      Un usuario no debe crear y aprobar la misma orden de compra (PO).
+    risk: HIGH
+    entitlement_sets:
+      - ["PO_CREATE", "PO_APPROVE"]
+
+  - id: SOD-005
+    name: "Compras - Aprobar PO y recibir mercancía"
+    description: >-
+      Un usuario no debe aprobar una orden de compra y registrar la recepción
+      de la mercancía asociada.
+    risk: HIGH
+    entitlement_sets:
+      - ["PO_APPROVE", "GOODS_RECEIPT"]
+
+  - id: SOD-006
+    name: "Compras - Crear PO y recibir mercancía"
+    description: >-
+      Un usuario no debe crear una orden de compra y registrar su recepción,
+      evitando compras ficticias.
+    risk: MEDIUM
+    entitlement_sets:
+      - ["PO_CREATE", "GOODS_RECEIPT"]
+
+  # Dominio: Gestión de proveedores
+  # Alta/modificación de proveedores separada de la aprobación de pagos.
+  - id: SOD-007
+    name: "Proveedores - Alta de proveedor y aprobación de pagos"
+    description: >-
+      Un usuario no debe dar de alta o modificar proveedores y a la vez aprobar
+      pagos a los mismos, evitando proveedores fraudulentos.
+    risk: CRITICAL
+    entitlement_sets:
+      - ["VENDOR_CREATE", "PAYMENT_APPROVE"]
+      - ["VENDOR_MODIFY", "PAYMENT_APPROVE"]
+
+  # Dominio: Nóminas
+  # Configurar parámetros de nómina separado de ejecutar el proceso de pago.
+  - id: SOD-008
+    name: "Nóminas - Configurar y ejecutar nómina"
+    description: >-
+      Un usuario no debe configurar parámetros de nómina y ejecutar el proceso
+      de pago de nóminas.
+    risk: CRITICAL
+    entitlement_sets:
+      - ["PAYROLL_CONFIGURE", "PAYROLL_RUN"]
+
+  # Dominio: Contabilidad
+  # Introducir asientos contables separado de aprobarlos.
+  - id: SOD-009
+    name: "Contabilidad - Introducir y aprobar asiento"
+    description: >-
+      Un usuario no debe introducir asientos contables y aprobarlos, evitando
+      manipulación de registros contables.
+    risk: HIGH
+    entitlement_sets:
+      - ["GL_POST_JOURNAL", "GL_APPROVE_JOURNAL"]
+
+  # Dominio: Administración de usuarios
+  # Crear usuarios separado de aprobar su creación/activación.
+  - id: SOD-010
+    name: "Usuarios - Crear y aprobar alta de usuario"
+    description: >-
+      Un usuario no debe crear cuentas de usuario y aprobar su activación,
+      evitando la creación de cuentas no autorizadas.
+    risk: HIGH
+    entitlement_sets:
+      - ["USER_CREATE", "USER_APPROVE"]
+
+  # Dominio: Gestión de roles
+  # Asignar roles separado de revisar/aprobar asignaciones.
+  - id: SOD-011
+    name: "Roles - Asignar y revisar asignación de rol"
+    description: >-
+      Un usuario no debe asignar roles y a la vez revisar o aprobar dichas
+      asignaciones, evitando escalada de privilegios.
+    risk: HIGH
+    entitlement_sets:
+      - ["ROLE_ASSIGN", "ROLE_REVIEW"]
+      - ["ROLE_ASSIGN", "ROLE_APPROVE"]
+
+  # Dominio: Administración de accesos privilegiados
+  # Conceder permisos de administrador separado de auditar accesos.
+  - id: SOD-012
+    name: "Accesos - Conceder privilegios y auditar accesos"
+    description: >-
+      Un usuario no debe conceder privilegios administrativos y a la vez
+      auditar o revisar los registros de acceso.
+    risk: MEDIUM
+    entitlement_sets:
+      - ["ACCESS_GRANT_ADMIN", "ACCESS_AUDIT"]
